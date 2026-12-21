@@ -2,3 +2,6 @@
 .env*
 node_modules/
 .DS_Store
+android.keystore
+app-release-signed.apk
+app-release-bundle.aab

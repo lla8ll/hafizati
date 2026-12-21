@@ -1,4 +1,4 @@
-const version = 'hafizati-v1';
+const version = 'hafizati-v2';
 const paths = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ const paths = [
     'icon180.png',
     'icon192.png',
     'icon512.png',
+    'icon-maskable-512.png',
     'Ale600.woff2',
     'Ale700.woff2',
     'IBM400.woff2',
