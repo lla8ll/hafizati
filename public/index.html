@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="description" content="حافظتي لحفظ النصوص ونسخها وتعديلها على جهازك." />
+    <title>حافظتي | حافظة النصوص</title>
+    <link rel="icon" href="assets/logo.svg" />
+    <link rel="apple-touch-icon" href="assets/icon180.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="container bar">
+        <div class="brand"><img src="assets/logo.svg" alt="" />حافظتي</div>
+        <div class="tools">
+          <span class="privacy"><i data-icon="shield-check"></i>حفظ محلي على جهازك</span>
+          <button class="iconButton" id="theme" aria-label="الوضع الداكن">
+            <i data-icon="moon"></i>
+          </button>
+          <button class="iconButton" id="settings" aria-label="الإعدادات" title="الإعدادات">
+            <i data-icon="settings"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="container">
+      <section class="hero" aria-labelledby="title">
+        <img class="art" src="assets/clipboard.svg" alt="" />
+        <h1 id="title">حافظة النصوص</h1>
+        <p>احفظ نصوصك المفضلة وانسخها بسهولة وقتما تشاء.</p>
+        <div class="actions">
+          <button class="btn primary" id="add"><i data-icon="plus"></i>نص جديد</button>
+          <button class="btn" id="paste"><i data-icon="clipboard-paste"></i>لصق من الحافظة</button>
+        </div>
+      </section>
+      <div id="warning" role="alert" hidden></div>
+      <section aria-labelledby="saved">
+        <div class="toolbar">
+          <h2 id="saved">النصوص المحفوظة <span id="count"></span></h2>
+          <div class="controls">
+            <label class="searchbox">
+              <i data-icon="search"></i>
+              <input
+                id="search"
+                type="search"
+                autocomplete="off"
+                placeholder="ابحث في النصوص..."
+                aria-label="ابحث في النصوص"
+              />
+              <button type="button" class="iconButton" id="clear" aria-label="مسح البحث" hidden>
+                <i data-icon="x"></i>
+              </button>
+            </label>
+            <div class="views" role="group" aria-label="طريقة العرض">
+              <button class="iconButton" data-view="grid" aria-label="عرض شبكي" title="عرض شبكي">
+                <i data-icon="layout-grid"></i>
+              </button>
+              <button class="iconButton" data-view="list" aria-label="عرض قائمة" title="عرض قائمة">
+                <i data-icon="list"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="cards"></div>
+        <div id="empty" hidden>
+          <i data-icon="inbox"></i>
+          <h3></h3>
+          <button class="btn" id="emptyAction"></button>
+        </div>
+        <div id="examples" hidden>
+          تحتوي الحافظة على نصوص تجريبية. <button id="removeExamples">إزالة الأمثلة</button>
+        </div>
+      </section>
+    </main>
+    <div id="menu" hidden></div>
+    <dialog id="modal" aria-labelledby="dialogTitle">
+      <div class="modalHeader">
+        <h2 id="dialogTitle"></h2>
+        <button class="iconButton" aria-label="إغلاق" id="close"><i data-icon="x"></i></button>
+      </div>
+      <section id="panel"></section>
+      <p id="dialogError" role="alert" hidden></p>
+    </dialog>
+    <div id="toast" role="status"></div>
+    <input id="files" type="file" multiple accept=".txt,.json,text/plain,application/json" hidden />
+  </body>
+</html>
