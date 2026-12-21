@@ -607,4 +607,35 @@ $('#files').onchange = async (e) => {
   };
 };
 render();
+// Web Share Target: text shared to حافظتي from other apps arrives as
+// ?title=&text=&url= on the start URL and is saved immediately.
+function handleSharedText() {
+  const params = new URLSearchParams(location.search);
+  const sharedUrl = (params.get('url') || '').trim();
+  let sharedText = (params.get('text') || '').trim();
+  if (sharedUrl && !sharedText.includes(sharedUrl))
+    sharedText = sharedText ? sharedText + '\n' + sharedUrl : sharedUrl;
+  if (!sharedText) return;
+  const cleanUrl = () => history.replaceState(null, '', location.pathname);
+  if (items.some((item) => item.text.trim() === sharedText)) {
+    cleanUrl();
+    toast('النص موجود في حافظتك مسبقًا');
+    return;
+  }
+  const title = (params.get('title') || '').trim().slice(0, 120);
+  const fresh = {
+    id: uid(),
+    title: title === sharedText ? '' : title,
+    text: sharedText,
+    icon: sharedUrl || /^https?:\/\//.test(sharedText) ? 'link' : 'file-text',
+    updated: Date.now(),
+    pinned: false,
+  };
+  if (commit([fresh, ...items])) {
+    cleanUrl();
+    render();
+    toast('تم حفظ النص في حافظتي');
+  }
+}
+handleSharedText();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
