@@ -9,6 +9,7 @@
 [![افتح التطبيق](https://img.shields.io/badge/Open_App-hafizati.vercel.app-6135e7?style=for-the-badge)](https://hafizati.vercel.app/)
 [![PWA](https://img.shields.io/badge/PWA-Installable-0ea5e9?style=for-the-badge)](#التثبيت-على-الجهاز)
 [![Local-first](https://img.shields.io/badge/Local--first-No_Account-16a34a?style=for-the-badge)](#الخصوصية-وحفظ-البيانات)
+[![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=for-the-badge)](LICENSE)
 
 [التطبيق المباشر](https://hafizati.vercel.app/) ·
 [المميزات](#المميزات) ·
@@ -132,6 +133,7 @@ hafizati/
 │   ├── manifest.webmanifest    # بيانات تثبيت التطبيق (PWA)
 │   └── assets/                 # الشعار والأيقونات والخطوط وتراخيصها
 ├── vercel.json                 # إعدادات النشر على Vercel
+├── LICENSE                     # ترخيص MIT
 └── README.md                   # هذا الملف
 ```
 
@@ -179,7 +181,7 @@ python3 -m http.server 3000 --bind 127.0.0.1 --directory public
 - خط [IBM Plex Sans Arabic](public/assets/ibmplexsansarabic-license.txt)
 - أيقونات [Lucide](public/assets/lucide-license.txt)
 
-لم يُضف بعد ملف ترخيص خاص بكود المشروع نفسه.
+كود المشروع نفسه متاح بموجب [ترخيص MIT](LICENSE)، مع بقاء تراخيص المكونات الخارجية أعلاه سارية على مكوناتها.
 
 ---
 
