@@ -6,9 +6,9 @@
 
 **حافظة نصوص عربية بسيطة وسريعة، تحفظ نصوصك على جهازك وتنسخها بضغطة واحدة.**
 
-[![افتح التطبيق](https://img.shields.io/badge/%D8%A7%D9%81%D8%AA%D8%AD_%D8%A7%D9%84%D8%AA%D8%B7%D8%A8%D9%8A%D9%82-hafizati.vercel.app-6135e7?style=for-the-badge)](https://hafizati.vercel.app/)
-[![PWA](https://img.shields.io/badge/PWA-%D9%82%D8%A7%D8%A8%D9%84_%D9%84%D9%84%D8%AA%D8%AB%D8%A8%D9%8A%D8%AA-0ea5e9?style=for-the-badge)](#التثبيت-على-الجهاز)
-[![Local-first](https://img.shields.io/badge/Local--first-%D8%AF%D9%88%D9%86_%D8%AD%D8%B3%D8%A7%D8%A8-16a34a?style=for-the-badge)](#الخصوصية-وحفظ-البيانات)
+[![افتح التطبيق](https://img.shields.io/badge/Open_App-hafizati.vercel.app-6135e7?style=for-the-badge)](https://hafizati.vercel.app/)
+[![PWA](https://img.shields.io/badge/PWA-Installable-0ea5e9?style=for-the-badge)](#التثبيت-على-الجهاز)
+[![Local-first](https://img.shields.io/badge/Local--first-No_Account-16a34a?style=for-the-badge)](#الخصوصية-وحفظ-البيانات)
 
 [التطبيق المباشر](https://hafizati.vercel.app/) ·
 [المميزات](#المميزات) ·
