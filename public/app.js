@@ -509,7 +509,7 @@ $('#settings').onclick = () => {
       '<button class="optionButton" id="export">' +
       glyph('download') +
       'تنزيل نسخة احتياطية</button>' +
-      '<p>لنقل نصوص الاختصار، اختر ملفات TXT من مجلد <bdi>iCloud Drive / Shortcuts / ClipboardHistory</bdi>. التغييرات هنا لا تتزامن مع المجلد.</p>' +
+      '<p>لنقل نصوص الاختصار، اختر ملفات TXT من مجلد <bdi>iCloud Drive / حافظتي</bdi>. التغييرات هنا لا تتزامن مع المجلد.</p>' +
       '<p>على آيفون، افتح التطبيق في سفاري واختر «مشاركة» ثم «إضافة إلى الشاشة الرئيسية».</p>',
   );
   $('#import').onclick = () => $('#files').click();
