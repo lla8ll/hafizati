@@ -397,8 +397,8 @@ async function copy(item, button) {
   toast('تم نسخ النص إلى الحافظة');
 }
 const cancel = '<button type="button" class="btn" id="cancel">إلغاء</button>';
-function edit(item = null, pasted = '', hint = '') {
-  let icon = item?.icon || (/^https?:\/\//.test(pasted) ? 'link' : 'file-text');
+function edit(item = null, pasted = '', hint = '', sharedTitle = '', sharedIcon = null) {
+  let icon = item?.icon || sharedIcon || (/^https?:\/\//.test(pasted) ? 'link' : 'file-text');
   show(
     item ? 'تعديل النص' : 'نص جديد',
     '<form id="editor">' +
@@ -414,7 +414,7 @@ function edit(item = null, pasted = '', hint = '') {
       '</button></div></form>',
   );
   const content = $('#content');
-  $('#name').value = item?.title || '';
+  $('#name').value = item?.title || sharedTitle;
   content.value = item?.text ?? pasted;
   if (hint) $('.hint').textContent = hint;
   const update = () => {
@@ -607,35 +607,35 @@ $('#files').onchange = async (e) => {
   };
 };
 render();
-// Web Share Target: text shared to حافظتي from other apps arrives as
-// ?title=&text=&url= on the start URL and is saved immediately.
+// Legacy Web Share Target and Android 1.0.1 use GET. A URL is untrusted:
+// never write its contents to storage without the user's explicit review.
 function handleSharedText() {
   const params = new URLSearchParams(location.search);
+  const fields = ['title', 'text', 'url'];
+  if (!fields.some((field) => params.has(field))) return;
+  // Remove shared text from the address even when it is empty, malformed, or
+  // cannot be stored. The reviewed draft remains in the editor on save errors.
+  history.replaceState(null, '', location.pathname + location.hash);
+  if ([...params.keys()].some((field) => !fields.includes(field)) ||
+      fields.some((field) => params.getAll(field).length > 1)) {
+    return toast('رابط المشاركة غير صالح. أعد مشاركة النص.');
+  }
   const sharedUrl = (params.get('url') || '').trim();
   let sharedText = (params.get('text') || '').trim();
   if (sharedUrl && !sharedText.includes(sharedUrl))
     sharedText = sharedText ? sharedText + '\n' + sharedUrl : sharedUrl;
   if (!sharedText) return;
-  const cleanUrl = () => history.replaceState(null, '', location.pathname);
   if (items.some((item) => item.text.trim() === sharedText)) {
-    cleanUrl();
-    toast('النص موجود في حافظتك مسبقًا');
-    return;
+    return toast('النص موجود في حافظتك مسبقًا');
   }
   const title = (params.get('title') || '').trim().slice(0, 120);
-  const fresh = {
-    id: uid(),
-    title: title === sharedText ? '' : title,
-    text: sharedText,
-    icon: sharedUrl || /^https?:\/\//.test(sharedText) ? 'link' : 'file-text',
-    updated: Date.now(),
-    pinned: false,
-  };
-  if (commit([fresh, ...items])) {
-    cleanUrl();
-    render();
-    toast('تم حفظ النص في حافظتي');
-  }
+  edit(
+    null,
+    sharedText,
+    'راجع النص قبل حفظه. قد تمرّ المشاركة القديمة عبر الاستضافة إذا لم يكن التطبيق المحلي مفعّلًا. لا تشارك كلمات المرور أو الأسرار.',
+    title === sharedText ? '' : title,
+    sharedUrl || /^https?:\/\//.test(sharedText) ? 'link' : 'file-text',
+  );
 }
 handleSharedText();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
