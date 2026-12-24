@@ -1,4 +1,4 @@
-const version = 'hafizati-v6';
+const version = 'hafizati-v7';
 const paths = [
   './',
   './index.html',
