@@ -102,7 +102,7 @@ function theme(dark) {
   $('#theme').innerHTML = glyph(dark ? 'sun' : 'moon');
   $('#theme').title = dark ? 'الوضع الفاتح' : 'الوضع الداكن';
   $('#theme').setAttribute('aria-label', $('#theme').title);
-  $('meta[name=theme-color]').content = dark ? '#21212f' : '#ffffff';
+  $('meta[name=theme-color]').content = dark ? '#07112E' : '#F5F7FF';
 }
 try {
   theme(localStorage.getItem('hafizati.theme') === 'dark');

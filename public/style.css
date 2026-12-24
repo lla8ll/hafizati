@@ -29,39 +29,56 @@
   font-display: swap;
 }
 :root {
-  --body: #f8f9fc;
-  --surface: white;
-  --ink: #202037;
-  --text: #50556b;
-  --faint: #696f85;
-  --edge: #e5e6ef;
-  --soft: #f0edff;
-  --accent: #6b45ea;
-  --on-soft: #6541d7;
-  --shadow: 0 3px 10px #29255605, 0 1px 2px #29255604;
-  --danger: #c73053;
-  --dangerBg: #fff1f4;
-  --sep: #eeeef5;
-  --hover: #f5f5fa;
-  --head: #221944;
+  /* Shared 3bot family + Hafizati clipboard/copy identity. */
+  --brand-navy: #07112E;
+  --brand-navy-raised: #101C42;
+  --brand-cyan: #00D8F5;
+  --brand-blue: #087BFF;
+  --brand-violet: #7440F5;
+  --brand-magenta: #E600D7;
+  --brand-white: #F5F7FF;
+  --brand-muted: #A8B8D9;
+  --body: var(--brand-white);
+  --surface: #FFFFFF;
+  --ink: var(--brand-navy);
+  --text: #38496A;
+  --faint: #526480;
+  --edge: #D9E1F1;
+  --control-edge: #8191AE;
+  --soft: #E5EDFF;
+  --accent: #1559C8;
+  --accent-hover: #1049A7;
+  --on-accent: #FFFFFF;
+  --on-soft: #16469B;
+  --focus: #1559C8;
+  --shadow: 0 3px 10px #07112E08, 0 1px 2px #07112E08;
+  --danger: #A92245;
+  --dangerBg: #FFF1F4;
+  --sep: #E2E8F5;
+  --hover: #EFF4FF;
+  --head: var(--brand-navy);
 }
 :root.dark {
   color-scheme: dark;
-  --body: #151520;
-  --surface: #21212f;
-  --ink: #f5f3ff;
-  --text: #d0cde0;
-  --faint: #aaaac0;
-  --edge: #38374a;
-  --soft: #393051;
-  --accent: #7552ec;
-  --on-soft: #c3a9ff;
+  --body: var(--brand-navy);
+  --surface: var(--brand-navy-raised);
+  --ink: var(--brand-white);
+  --text: #D8E3FC;
+  --faint: var(--brand-muted);
+  --edge: #34476D;
+  --control-edge: #657BA9;
+  --soft: #20345D;
+  --accent: var(--brand-cyan);
+  --accent-hover: #36E4FF;
+  --on-accent: var(--brand-navy);
+  --on-soft: #77DFFF;
+  --focus: var(--brand-cyan);
   --shadow: none;
-  --danger: #ff90a8;
-  --dangerBg: #4a2d3d;
-  --sep: #343444;
-  --hover: #2e2e41;
-  --head: #fbf9ff;
+  --danger: #FFA5BA;
+  --dangerBg: #48263C;
+  --sep: #34476D;
+  --hover: #1B2C54;
+  --head: var(--brand-white);
 }
 * {
   box-sizing: border-box;
@@ -116,7 +133,7 @@ input {
   -webkit-tap-highlight-color: transparent;
 }
 :focus-visible {
-  outline: 3px solid #9679fe;
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 svg {
@@ -172,6 +189,8 @@ h2 {
 .brand img {
   width: 44px;
   height: 44px;
+  border-radius: 10px;
+  object-fit: contain;
 }
 .tools {
   gap: 8px;
@@ -212,19 +231,34 @@ main {
   padding: 37px 44px 39px;
   overflow: hidden;
   border-radius: 25px;
-  background: linear-gradient(107deg, #e1d7ff, #eee9ff 53%, #f1edff);
-  box-shadow: inset 0 0 0 1px #997af017;
+  background: linear-gradient(108deg, var(--brand-navy-raised), var(--brand-navy) 66%);
+  box-shadow: inset 0 0 0 1px #364B7E;
 }
-.dark .hero {
-  background: linear-gradient(110deg, #483670, #32264f 70%, #302743);
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--brand-cyan), var(--brand-blue), var(--brand-violet), var(--brand-magenta));
+  pointer-events: none;
+}
+.hero h1,
+.hero p {
+  position: relative;
+  max-width: 68%;
+}
+.hero :focus-visible {
+  outline-color: var(--brand-cyan);
 }
 .art {
   position: absolute;
-  z-index: -1;
-  height: 100%;
-  width: auto;
-  left: 2.3%;
-  top: 0;
+  width: 170px;
+  height: 170px;
+  left: 6%;
+  top: 50%;
+  transform: translateY(-50%);
+  border-radius: 20%;
+  object-fit: contain;
   pointer-events: none;
 }
 h1,
@@ -239,9 +273,12 @@ h1 {
   color: var(--head);
   font-weight: 700;
 }
+.hero h1 {
+  color: var(--brand-white);
+}
 .hero p {
   font-size: 18px;
-  color: var(--text);
+  color: #D8E3FC;
   margin: 5px 0 23px;
 }
 .actions {
@@ -271,12 +308,29 @@ h1 {
 }
 .btn.primary {
   background: var(--accent);
-  color: white;
+  color: var(--on-accent);
   border-color: transparent;
-  box-shadow: 0 3px 8px #5525c326;
+  box-shadow: 0 3px 8px #07112E29;
 }
 .primary:hover {
-  background: #5b34d8;
+  background: var(--accent-hover);
+}
+.hero .btn.primary {
+  background: var(--brand-cyan);
+  color: var(--brand-navy);
+}
+.hero .btn.primary:hover {
+  background: #36E4FF;
+}
+.hero .btn:not(.primary) {
+  background: var(--brand-white);
+  color: var(--brand-navy);
+}
+.hero .btn:not(.primary):hover {
+  background: #E5EDFF;
+}
+.hero #paste svg {
+  color: #16469B;
 }
 #add svg {
   width: 23px;
@@ -313,7 +367,7 @@ h2 {
   background: var(--surface);
   height: 45px;
   border-radius: 12px;
-  border: 1px solid var(--edge);
+  border: 1px solid var(--control-edge);
   box-shadow: var(--shadow);
 }
 .views {
@@ -354,13 +408,13 @@ h2 {
 }
 .searchbox:focus-within,
 .field:focus {
-  border-color: #ac96fa;
-  box-shadow: 0 0 0 3px #9172ff18;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px var(--focus);
   outline: 0;
 }
 ::placeholder {
   color: var(--faint);
-  opacity: 0.9;
+  opacity: 1;
 }
 ::-webkit-search-cancel-button {
   display: none;
@@ -388,8 +442,8 @@ h2 {
     box-shadow 0.18s;
 }
 .card:hover {
-  border-color: #ac95ef88;
-  box-shadow: 0 5px 16px #4732750c;
+  border-color: var(--control-edge);
+  box-shadow: 0 5px 16px #07112E14;
 }
 .cardHead,
 .itemHeading {
@@ -411,32 +465,32 @@ h2 {
   stroke-width: 2;
 }
 .dark .badge {
-  color: color-mix(in srgb, var(--tint) 60%, white);
+  color: color-mix(in srgb, var(--tint) 50%, white);
   background: color-mix(in srgb, var(--tint) 22%, var(--surface));
 }
 .violet {
-  --tint: #7445ea;
-  --wash: #efe9ff;
+  --tint: #6430D2;
+  --wash: #EDE7FF;
 }
 .blue {
-  --tint: #327eee;
-  --wash: #e6f1ff;
+  --tint: #1559C8;
+  --wash: #E4F0FF;
 }
 .green {
-  --tint: #149968;
-  --wash: #dff8ed;
+  --tint: #087654;
+  --wash: #DFF8ED;
 }
 .orange {
-  --tint: #eb881e;
-  --wash: #fff1da;
+  --tint: #995500;
+  --wash: #FFF1DA;
 }
 .rose {
-  --tint: #e45588;
-  --wash: #ffe8f0;
+  --tint: #B32367;
+  --wash: #FFE8F0;
 }
 .teal {
-  --tint: #1297af;
-  --wash: #dff6fb;
+  --tint: #0A7080;
+  --wash: #DFF6FB;
 }
 .cardTitle {
   font-size: 18px;
@@ -585,7 +639,7 @@ h2 {
   border-radius: 14px;
   background: var(--surface);
   border: 1px solid var(--edge);
-  box-shadow: 0 9px 36px #22174021;
+  box-shadow: 0 9px 36px #07112E29;
 }
 #menu button,
 .optionButton {
@@ -617,10 +671,10 @@ dialog {
   width: min(500px, 93vw);
   max-height: 90dvh;
   padding: 25px;
-  box-shadow: 0 20px 80px #20144925;
+  box-shadow: 0 20px 80px #07112E38;
 }
 dialog::backdrop {
-  background: #16102f5e;
+  background: #07112E80;
   backdrop-filter: blur(4px);
 }
 body:has(dialog[open]) {
@@ -658,7 +712,7 @@ body:has(dialog[open]) {
   font-size: 16px;
   padding: 11px 13px;
   display: block;
-  border: 1px solid var(--edge);
+  border: 1px solid var(--control-edge);
   border-radius: 11px;
   background: var(--body);
   resize: vertical;
@@ -712,11 +766,11 @@ textarea.field {
   bottom: calc(env(safe-area-inset-bottom) + 27px);
   left: 50%;
   transform: translate(-50%, 10px);
-  background: #26223b;
-  color: white;
+  background: var(--brand-navy-raised);
+  color: var(--brand-white);
   max-width: 90vw;
   width: max-content;
-  box-shadow: 0 8px 26px #241c4930;
+  box-shadow: 0 8px 26px #07112E30;
   opacity: 0;
   pointer-events: none;
   border-radius: 14px;
@@ -732,7 +786,7 @@ textarea.field {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .art {
-    left: -3%;
+    left: 6%;
   }
   .hero {
     padding-inline: 31px;
@@ -746,8 +800,9 @@ textarea.field {
     width: 92%;
   }
   .art {
-    width: 47%;
-    left: -2%;
+    width: 145px;
+    height: 145px;
+    left: 5%;
   }
   .hero {
     padding: 27px;
@@ -789,10 +844,11 @@ textarea.field {
     font-size: 15px;
   }
   .art {
-    height: auto;
-    top: 0;
-    width: 44%;
-    left: -1%;
+    width: 125px;
+    height: 125px;
+    top: 20px;
+    left: 18px;
+    transform: none;
   }
   .actions .btn {
     flex: auto;
@@ -843,9 +899,10 @@ textarea.field {
     grid-template-columns: minmax(0, 1fr);
   }
   .art {
-    width: 205px;
-    left: -13px;
-    top: 4px;
+    width: 105px;
+    height: 105px;
+    left: 17px;
+    top: 17px;
   }
   .hero p {
     max-width: 56%;
@@ -885,9 +942,10 @@ textarea.field {
     margin-bottom: 17px;
   }
   .art {
-    width: 48%;
-    top: 8px;
-    left: -4%;
+    width: 26%;
+    height: auto;
+    top: 17px;
+    left: 17px;
   }
   .actions {
     gap: 8px;
@@ -909,7 +967,8 @@ textarea.field {
     padding-inline: 4px;
   }
   .art {
-    top: 12px;
+    top: 16px;
+    left: 14px;
   }
   .list .time {
     max-width: 78px;

@@ -1,4 +1,4 @@
-const version = 'hafizati-v4';
+const version = 'hafizati-v5';
 const paths = [
   './',
   './index.html',
@@ -7,11 +7,12 @@ const paths = [
   './manifest.webmanifest',
   ...[
     'icons.svg',
-    'logo.svg',
-    'clipboard.svg',
+    'icon16.png',
+    'icon32.png',
     'icon180.png',
     'icon192.png',
     'icon512.png',
+    'icon-maskable-192.png',
     'icon-maskable-512.png',
     'Ale600.woff2',
     'Ale700.woff2',
