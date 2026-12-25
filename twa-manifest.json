@@ -3,7 +3,7 @@
     "enabled": false
   },
   "appVersionCode": 3,
-  "appVersionName": "1.0.2",
+  "appVersion": "1.0.2",
   "backgroundColor": "#07112E",
   "display": "standalone",
   "enableNotifications": false,
