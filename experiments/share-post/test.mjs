@@ -6,9 +6,21 @@ import {test} from 'node:test'
 const read=p=>fs.readFileSync('lab/public/'+p,'utf8')
 const app=read('app.js'), html=read('index.html'), origin='https://test.invalid/'
 const run=app.slice(app.indexOf('function handleSharedText()'),app.indexOf('handleSharedText();')+19)
-let handler, network=[], cached=true
-const context={URL,URLSearchParams,Response,Headers,Blob,btoa,self:{location:{href:origin+'sw.js'},addEventListener(k,v){if(k==='fetch')handler=v}},
- caches:{open:async()=>({match:async key=>cached&&key===origin?new Response(html,{headers:{'Content-Security-Policy':"script-src 'self'"}}):undefined})},
+let handler, network=[], cached=true, installed, skipped=0, mixed=false
+const fakeCache={
+  async addAll(entries){assert(entries.every(r=>r.cache==='reload'))},
+  async match(key){
+    if(!cached)return
+    if(key===origin+'app.js')return new Response(mixed?'old':app)
+    if(key===origin+'manifest.webmanifest')return new Response(read('manifest.webmanifest'))
+    if(key===origin)return new Response(html,{headers:{'Content-Security-Policy':"script-src 'self'"}})
+  }
+}
+const context={URL,URLSearchParams,Request,Response,Headers,Blob,btoa,self:{
+ location:{href:origin+'sw.js'},
+ skipWaiting(){skipped++},
+ addEventListener(k,v){if(k==='fetch')handler=v;if(k==='install')installed=v}},
+ caches:{open:async()=>fakeCache},
  fetch:async url=>{network.push(url);throw Error('offline')}}
 vm.runInNewContext(read('sw.js'),context)
 function send(body,path='share',mode='navigate',withoutStream=false){
@@ -38,8 +50,33 @@ async function draft(response,search='',items=[]){
  assert.equal(removed,!search)
  return result
 }
-test('manifest pair',()=>{
- const a=JSON.parse(read('manifest.webmanifest')).share_target,b=JSON.parse(fs.readFileSync('lab/twa-manifest.json')).shareTarget
+function install(){
+ let promise
+ installed({waitUntil(p){promise=p}})
+ return promise
+}
+test('uncontrolled manifest exposes no share target',()=>{
+ assert.equal(JSON.parse(read('manifest.webmanifest')).share_target,undefined)
+})
+test('mixed assets cannot take over or advertise POST',async()=>{
+ mixed=true
+ try{
+  const before=skipped
+  await assert.rejects(install(), /Mixed share assets/)
+  assert.equal(skipped,before)
+  assert.equal((await send(null,'manifest.webmanifest')).status,503)
+ }finally{mixed=false}
+})
+test('complete install can take over without waiting for old tabs',async()=>{
+ const before=skipped
+ await install()
+ assert.equal(skipped,before+1)
+})
+test('controlled manifest pair',async()=>{
+ const response=await send(null,'manifest.webmanifest')
+ assert.equal(response.headers.get('cache-control'),'no-store')
+ const a=(await response.json()).share_target,b=JSON.parse(fs.readFileSync('lab/twa-manifest.json')).shareTarget
+ assert.deepEqual((await (await send(null,'manifest.webmanifest?receiver=9')).json()).share_target,a)
  assert.deepEqual({...a,action:new URL(a.action,'https://hafizati.vercel.app/').href},b)
  assert.equal(a.method,'POST');assert.equal(a.enctype,'multipart/form-data')
 })

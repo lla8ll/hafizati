@@ -2,11 +2,60 @@
 +++ b/public/sw.js
 @@ -1,4 +1,4 @@
 -const version = 'hafizati-v7';
-+const version = 'hafizati-v8-post-lab';
++const version = 'hafizati-v9-post-lab';
  const paths = [
    './',
    './index.html',
-@@ -73,7 +73,60 @@
+@@ -22,9 +22,45 @@
+   ].map((name) => './assets/' + name),
+ ];
+ const urls = new Set(paths.map((path) => new URL(path, self.location.href).href));
+-self.addEventListener('install', (e) =>
+-  e.waitUntil(caches.open(version).then((cache) => cache.addAll(paths))),
+-);
++const manifestUrl = new URL('./manifest.webmanifest', self.location.href);
++const scriptUrl = new URL('./app.js', self.location.href);
++const readyManifest = new URL('?receiver=9', manifestUrl);
++
++async function verifyReceiver(cache) {
++  const [page, script, file] = await Promise.all([
++    cache.match(new URL('./', self.location.href).href),
++    cache.match(scriptUrl.href), cache.match(manifestUrl.href),
++  ]);
++  if (![page, script, file].every((res) => res?.ok && !res.redirected))
++    throw new Error('Incomplete share cache');
++  const manifest = await file.json();
++  if (manifest.share_target || !(await script.text()).includes('incoming-share') ||
++      !(await page.text()).includes('src="app.js"'))
++    throw new Error('Mixed share assets');
++  return manifest;
++}
++
++async function installReceiver() {
++  const cache = await caches.open(version);
++  await cache.addAll(paths.map(path => new Request(new URL(path, self.location.href), {cache: 'reload'})));
++  await verifyReceiver(cache);
++  await self.skipWaiting();
++}
++
++async function controlledManifest() {
++  const headers = {'Cache-Control':'no-store', 'Content-Type':'application/manifest+json'};
++  try {
++    const manifest = await verifyReceiver(await caches.open(version));
++    manifest.share_target = {
++      action: './share', method: 'POST', enctype: 'multipart/form-data',
++      params: {title: 'title', text: 'text', url: 'url'},
++    };
++    return new Response(JSON.stringify(manifest), {headers});
++  } catch {
++    return new Response('{}', {status:503, headers});
++  }
++}
++self.addEventListener('install', (event) => event.waitUntil(installReceiver()));
+ self.addEventListener('activate', (e) =>
+   e.waitUntil(
+     caches
+@@ -73,7 +109,73 @@
      status: 503, headers: { ...privateHeaders, 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' },
    });
  }
@@ -45,7 +94,9 @@
 +      params.set(key,value.replace(/\r\n?/g, "\n"));
 +    }
 +    if (!(params.get('text')?.trim() || params.get('url')?.trim())) return fail(400);
-+    const page = await (await caches.open(version)).match(shell.href);
++    const cache = await caches.open(version);
++    if (!await cache.match(scriptUrl.href)) return fail(503);
++    const page = await cache.match(shell.href);
 +    if (!page?.ok || page.redirected) return fail(503);
 +    const html = await page.text();
 +    if (!html.includes('</head>')) return fail(503);
@@ -60,6 +111,17 @@
 +}
  self.addEventListener('fetch', (event) => {
 +  const target = new URL(event.request.url);
++  if (event.request.method === 'GET' &&
++      (target.href === manifestUrl.href || target.href === readyManifest.href)) {
++    event.respondWith(controlledManifest());
++    return;
++  }
++  // Keep the cached receiver paired with this worker even across a server rollback.
++  if (event.request.method === 'GET' && target.href === scriptUrl.href) {
++    event.respondWith(caches.open(version).then(async cache =>
++      await cache.match(scriptUrl.href) || fetch(event.request)));
++    return;
++  }
 +  if (event.request.method === 'POST' && target.origin === shell.origin && target.pathname === postTarget.pathname) {
 +    event.respondWith(receivePost(event.request));
 +    return;
@@ -69,18 +131,22 @@
      return;
 --- a/public/manifest.webmanifest
 +++ b/public/manifest.webmanifest
-@@ -36,8 +36,9 @@
+@@ -34,14 +34,5 @@
+       "type": "image/png",
+       "purpose": "maskable"
      }
-   ],
-   "share_target": {
+-  ],
+-  "share_target": {
 -    "action": "./",
 -    "method": "GET",
-+    "action": "./share",
-+    "method": "POST",
-+    "enctype": "multipart/form-data",
-     "params": {
-       "title": "title",
-       "text": "text",
+-    "params": {
+-      "title": "title",
+-      "text": "text",
+-      "url": "url"
+-    }
+-  }
++  ]
+ }
 --- a/public/app.js
 +++ b/public/app.js
 @@ -131,6 +131,11 @@
@@ -139,7 +205,7 @@
    if ([...params.keys()].some((field) => !fields.includes(field)) ||
        fields.some((field) => params.getAll(field).length > 1)) {
      return toast('رابط المشاركة غير صالح. أعد مشاركة النص.');
-@@ -632,6 +639,7 @@
+@@ -632,10 +639,19 @@
    edit(
      null,
      sharedText,
@@ -147,3 +213,16 @@
      'راجع النص قبل حفظه. قد تمرّ المشاركة القديمة عبر الاستضافة إذا لم يكن التطبيق المحلي مفعّلًا. لا تشارك كلمات المرور أو الأسرار.',
      title === sharedText ? '' : title,
      sharedUrl || /^https?:\/\//.test(sharedText) ? 'link' : 'file-text',
+   );
+ }
+ handleSharedText();
+-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
++if ('serviceWorker' in navigator) {
++  // Re-read the manifest after the first takeover without reloading an open draft.
++  navigator.serviceWorker.addEventListener('controllerchange', () => {
++    const link = document.querySelector('link[rel="manifest"]');
++    if (link && navigator.serviceWorker.controller)
++      link.href = './manifest.webmanifest?receiver=9';
++  });
++  navigator.serviceWorker.register('sw.js').catch(() => {});
++}
