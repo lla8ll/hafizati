@@ -68,6 +68,7 @@ jobs:
             export BUBBLEWRAP_KEY_PASSWORD="android"
           fi
           bubblewrap update --skipVersionUpgrade
+          grep -F "versionName \"$(jq -r .appVersion twa-manifest.json)\"" app/build.gradle
           bubblewrap doctor
           bubblewrap build --skipPwaValidation
       - name: Upload artifacts
@@ -96,7 +97,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          if jq -e '.appVersionName=="1.0.2" and .appVersionCode==3' twa-manifest.json >/dev/null &&
+          if jq -e '.appVersion=="1.0.2" and .appVersionCode==3' twa-manifest.json >/dev/null &&
              ! gh release view v1.0.2 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
@@ -114,6 +115,7 @@ jobs:
           apk=dist/hafizati-1.0.2.apk
           aab=dist/hafizati-1.0.2.aab
           "$tools/aapt" dump badging "$apk" > /tmp/badging
+          head -1 /tmp/badging
           grep -F "package: name='com.threebot.hafizati' versionCode='3' versionName='1.0.2'" /tmp/badging
           expected=$(jq -r '.[0].target.sha256_cert_fingerprints[0]' public/.well-known/assetlinks.json)
           "$tools/apksigner" verify --print-certs "$apk" > /tmp/signature
