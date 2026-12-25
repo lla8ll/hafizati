@@ -78,3 +78,63 @@ jobs:
             app-release-bundle.aab
             app-release-signed.apk
           if-no-files-found: error
+
+  publish-1-0-2:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check version and release eligibility
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          if jq -e '.appVersionName=="1.0.2" and .appVersionCode==3' twa-manifest.json >/dev/null &&
+             ! gh release view v1.0.2 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Validate production, Android identity and signed artifacts
+        if: steps.version.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node --test tests/*.test.cjs
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n hafizati-android-release -D dist
+          mv dist/app-release-signed.apk dist/hafizati-1.0.2.apk
+          mv dist/app-release-bundle.aab dist/hafizati-1.0.2.aab
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          apk=dist/hafizati-1.0.2.apk
+          aab=dist/hafizati-1.0.2.aab
+          "$tools/aapt" dump badging "$apk" > /tmp/badging
+          grep -F "package: name='com.threebot.hafizati' versionCode='3' versionName='1.0.2'" /tmp/badging
+          expected=$(jq -r '.[0].target.sha256_cert_fingerprints[0]' public/.well-known/assetlinks.json)
+          "$tools/apksigner" verify --print-certs "$apk" > /tmp/signature
+          actual=$(awk '/Signer #1 certificate SHA-256 digest:/ {print toupper($NF)}' /tmp/signature)
+          test "$actual" = "${expected//:/}"
+          jarsigner -verify "$aab" > /tmp/bundle
+          grep -F 'jar verified.' /tmp/bundle
+          keytool -printcert -jarfile "$aab" > /tmp/cert
+          grep -F "$expected" /tmp/cert
+          for file in sw.js app.js manifest.webmanifest .well-known/assetlinks.json; do
+            curl -fsS --retry 3 "https://hafizati.vercel.app/$file" -o /tmp/production
+            cmp "public/$file" /tmp/production
+          done
+          (cd dist && sha256sum hafizati-1.0.2.{apk,aab} > SHA256SUMS.txt)
+      - name: Release v1.0.2 on GitHub
+        if: steps.version.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create v1.0.2 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title 'حافظتي v1.0.2' \
+            --notes 'مشاركة النصوص عبر POST ودعم روابط GET القديمة. افتح التطبيق متصلًا بعد التحديث وقبل أول مشاركة. عند غياب عامل الخدمة قد يصل النص إلى الاستضافة، فتجنّب مشاركة الأسرار. اختُبر مسار الويب في Chrome، ولم تُختبر قائمة المشاركة على جهاز أندرويد فعلي. يتطلب أندرويد 7.0 أو أحدث.' \
+            dist/hafizati-1.0.2.apk dist/hafizati-1.0.2.aab dist/SHA256SUMS.txt

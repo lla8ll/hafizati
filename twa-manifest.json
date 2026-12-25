@@ -2,8 +2,8 @@
   "alphaDependencies": {
     "enabled": false
   },
-  "appVersionCode": 2,
-  "appVersionName": "1.0.1",
+  "appVersionCode": 3,
+  "appVersionName": "1.0.2",
   "backgroundColor": "#07112E",
   "display": "standalone",
   "enableNotifications": false,
@@ -18,7 +18,7 @@
   "isMetaQuest": false,
   "launcherName": "حافظتي",
   "maskableIconUrl": "https://hafizati.vercel.app/assets/icon-maskable-512.png",
-  "minSdkVersion": 21,
+  "minSdkVersion": 24,
   "name": "حافظتي",
   "navigationColor": "#F5F7FF",
   "navigationColorDark": "#07112E",
@@ -35,8 +35,9 @@
   "themeColorDark": "#07112E",
   "webManifestUrl": "https://hafizati.vercel.app/manifest.webmanifest",
   "shareTarget": {
-    "action": "https://hafizati.vercel.app/",
-    "method": "GET",
+    "action": "https://hafizati.vercel.app/share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
     "params": {
       "title": "title",
       "text": "text",
