@@ -131,6 +131,11 @@ $('#theme').onclick = () => {
 };
 
 let timer;
+function replaceNodes(element, ...nodes) {
+  if (typeof element.replaceChildren === 'function') return element.replaceChildren(...nodes);
+  element.textContent = '';
+  element.append(...nodes);
+}
 function toast(message) {
   const el = $('#toast');
   el.textContent = message;
@@ -151,7 +156,7 @@ function show(title, html) {
 }
 $('#close').onclick = () => modal.close();
 modal.onclose = () => {
-  if (!modal.open) panel.replaceChildren();
+  if (!modal.open) replaceNodes(panel);
 };
 function finish(message, reset = false) {
   modal.close();
@@ -209,7 +214,7 @@ function render() {
   $('#emptyAction').textContent = q ? 'مسح البحث' : 'أضف أول نص';
   $('#emptyAction').onclick = q ? clearSearch : () => edit();
   $('#examples').hidden = !!q || !items.some((item) => item.example);
-  $('#cards').replaceChildren(...results.map(card));
+  replaceNodes($('#cards'), ...results.map(card));
 }
 function card(item) {
   const el = document.createElement('article');
@@ -304,7 +309,7 @@ function openMenu(button, item) {
     ],
     ['trash-2', 'حذف', () => confirmDelete(item)],
   ];
-  menu.replaceChildren(
+  replaceNodes(menu,
     ...actions.map(([icon, label, action]) => {
       const option = document.createElement('button');
       option.innerHTML = glyph(icon) + label;
@@ -610,12 +615,14 @@ render();
 // Legacy Web Share Target and Android 1.0.1 use GET. A URL is untrusted:
 // never write its contents to storage without the user's explicit review.
 function handleSharedText() {
-  const params = new URLSearchParams(location.search);
+  const incoming = document.getElementById('incoming-share');
+  const params = new URLSearchParams(incoming ? atob(incoming.content) : location.search);
+  incoming?.remove();
   const fields = ['title', 'text', 'url'];
   if (!fields.some((field) => params.has(field))) return;
   // Remove shared text from the address even when it is empty, malformed, or
   // cannot be stored. The reviewed draft remains in the editor on save errors.
-  history.replaceState(null, '', location.pathname + location.hash);
+  history.replaceState(null, '', incoming ? './' : location.pathname + location.hash);
   if ([...params.keys()].some((field) => !fields.includes(field)) ||
       fields.some((field) => params.getAll(field).length > 1)) {
     return toast('رابط المشاركة غير صالح. أعد مشاركة النص.');
@@ -632,10 +639,19 @@ function handleSharedText() {
   edit(
     null,
     sharedText,
+    incoming ? 'راجع النص قبل حفظه. لا تشارك كلمات المرور أو الأسرار.' :
     'راجع النص قبل حفظه. قد تمرّ المشاركة القديمة عبر الاستضافة إذا لم يكن التطبيق المحلي مفعّلًا. لا تشارك كلمات المرور أو الأسرار.',
     title === sharedText ? '' : title,
     sharedUrl || /^https?:\/\//.test(sharedText) ? 'link' : 'file-text',
   );
 }
 handleSharedText();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  // Re-read the manifest after the first takeover without reloading an open draft.
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    const link = document.querySelector('link[rel="manifest"]');
+    if (link && navigator.serviceWorker.controller)
+      link.href = './manifest.webmanifest?receiver=9';
+  });
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}

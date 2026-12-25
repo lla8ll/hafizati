@@ -33,14 +33,17 @@ test('all web identity surfaces point to real new icon derivatives', () => {
     ['assets/icon-maskable-192.png','192x192','maskable'],['assets/icon-maskable-512.png','512x512','maskable']
   ]);
   for(const i of manifest.icons) assert.ok(fs.existsSync(path.join(root,'public',i.src)));
-  assert.deepEqual(manifest.share_target,{action:'./',method:'GET',params:{title:'title',text:'text',url:'url'}});
+  assert.equal(manifest.share_target, undefined);
 });
 
 test('service-worker install includes all derived identity assets and leaves original archive out of cache', async () => {
   const listeners = {}; let installed;
   vm.runInNewContext(read('public/sw.js'), {
-    self:{location:{href:'https://hafizati.vercel.app/sw.js'},addEventListener:(key,fn)=>{listeners[key]=fn;}},
-    URL,Set,Response,Headers,caches:{open:async()=>({addAll:async(paths)=>{installed=Array.from(paths)}})},
+    self:{skipWaiting:async()=>{},location:{href:'https://hafizati.vercel.app/sw.js'},addEventListener:(key,fn)=>{listeners[key]=fn;}},
+    URL,Set,Request,Response,Headers,caches:{open:async()=>({
+      addAll:async(paths)=>{installed=Array.from(paths,r=>'.'+new URL(r.url).pathname)},
+      match:async url=>new Response(read('public'+(new URL(url).pathname==='/'?'/index.html':new URL(url).pathname))),
+    })},
   });
   let awaited; listeners.install({waitUntil:p=>{awaited=p}}); await awaited;
   for(const size of [16,32,180,192,512]) assert.ok(installed.includes('./assets/icon'+size+'.png'));
@@ -50,17 +53,17 @@ test('service-worker install includes all derived identity assets and leaves ori
   for(const file of installed) assert.ok(fs.existsSync(path.join(root,'public',file)));
 });
 
-test('TWA uses same new icon assets but preserves domain, version, sharing, package and signing identity', () => {
+test('TWA release preserves domain, icons, package and signing identity and uses POST', () => {
   const manifest=JSON.parse(read('twa-manifest.json'));
   assert.equal(manifest.host,'hafizati.vercel.app');
   assert.equal(manifest.packageId,'com.threebot.hafizati');
-  assert.equal(manifest.appVersionCode,2);
-  assert.equal(manifest.appVersionName,'1.0.1');
+  assert.equal(manifest.appVersionCode,3);
+  assert.equal(manifest.appVersionName,'1.0.2');
   assert.deepEqual(manifest.signingKey,{alias:'hafizati',path:'./android.keystore'});
   assert.equal(manifest.iconUrl,'https://hafizati.vercel.app/assets/icon512.png');
   assert.equal(manifest.maskableIconUrl,'https://hafizati.vercel.app/assets/icon-maskable-512.png');
   assert.equal(manifest.themeColorDark,'#07112E');
-  assert.deepEqual(manifest.shareTarget,{action:'https://hafizati.vercel.app/',method:'GET',params:{title:'title',text:'text',url:'url'}});
+  assert.deepEqual(manifest.shareTarget,{action:'https://hafizati.vercel.app/share',method:'POST',enctype:'multipart/form-data',params:{title:'title',text:'text',url:'url'}});
   const target=JSON.parse(read('public/.well-known/assetlinks.json'))[0].target;
   assert.equal(target.package_name,manifest.packageId);
   assert.deepEqual(target.sha256_cert_fingerprints,['C4:79:2F:08:19:8D:00:61:44:B7:28:0F:F3:24:9A:37:2C:B1:DC:52:FF:DD:77:C8:3D:D1:D5:BB:22:3B:30:E2']);

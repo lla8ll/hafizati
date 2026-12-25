@@ -37,9 +37,9 @@ test('CORP is restricted to known runtime files, leaving OG images, web manifest
   assert.equal(getHeaders('/')['x-frame-options'], 'DENY');
 });
 
-test('new header set refreshes the app shell without touching localStorage or TWA share settings', () => {
+test('only the controlled web manifest advertises sharing; Android explicitly targets POST', () => {
   const worker = fs.readFileSync(path.join(root, 'public/sw.js'), 'utf8');
-  assert.match(worker, /const version = 'hafizati-v7'/);
-  assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'public/manifest.webmanifest'), 'utf8')).share_target.method, 'GET');
-  assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'twa-manifest.json'), 'utf8')).shareTarget.method, 'GET');
+  assert.match(worker, /const version = 'hafizati-v9'/);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'public/manifest.webmanifest'), 'utf8')).share_target, undefined);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'twa-manifest.json'), 'utf8')).shareTarget.method, 'POST');
 });

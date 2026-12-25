@@ -1,9 +1,9 @@
-import vm from 'node:vm'
-import fs from 'node:fs'
-import assert from 'node:assert/strict'
-import http from 'node:http'
-import {test} from 'node:test'
-const read=p=>fs.readFileSync('lab/public/'+p,'utf8')
+const vm = require('node:vm')
+const fs = require('node:fs')
+const assert = require('node:assert/strict')
+const http = require('node:http')
+const {test} = require('node:test')
+const read=p=>fs.readFileSync(__dirname+'/../public/'+p,'utf8')
 const app=read('app.js'), html=read('index.html'), origin='https://test.invalid/'
 const run=app.slice(app.indexOf('function handleSharedText()'),app.indexOf('handleSharedText();')+19)
 let handler, network=[], cached=true, installed, skipped=0, mixed=false
@@ -75,7 +75,7 @@ test('complete install can take over without waiting for old tabs',async()=>{
 test('controlled manifest pair',async()=>{
  const response=await send(null,'manifest.webmanifest')
  assert.equal(response.headers.get('cache-control'),'no-store')
- const a=(await response.json()).share_target,b=JSON.parse(fs.readFileSync('lab/twa-manifest.json')).shareTarget
+ const a=(await response.json()).share_target,b=JSON.parse(fs.readFileSync(__dirname+'/../twa-manifest.json')).shareTarget
  assert.deepEqual((await (await send(null,'manifest.webmanifest?receiver=9')).json()).share_target,a)
  assert.deepEqual({...a,action:new URL(a.action,'https://hafizati.vercel.app/').href},b)
  assert.equal(a.method,'POST');assert.equal(a.enctype,'multipart/form-data')

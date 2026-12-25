@@ -20,7 +20,7 @@ const server=http.createServer(async(req,res)=>{
   }
   const name=key==='/'?'index.html':key.slice(1)
   if(!/^(assets\/)?[\w.-]+$/.test(name)){res.writeHead(404);return res.end()}
-  const source=phase==='old'||(phase==='mixed'&&name==='app.js')?'public':path.join(tmp,'public')
+  const source=phase==='old'||(phase==='mixed'&&name==='app.js')?path.join(tmp,'public'):'public'
   const file=path.join(source,name)
   if(!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end()}
   for(const h of headers)if(h.source==='/(.*)'||h.source===key)
@@ -85,7 +85,11 @@ async function scenario(mobile,offline,mixed=false){
 }
 async function main(){
   fs.cpSync('public',path.join(tmp,'public'),{recursive:true})
-  execFileSync('git',['apply','--no-index',path.join(__dirname,'web.patch')],{cwd:tmp})
+  // Replay the last GET-only release from the repository's history.
+  for (const name of ['sw.js','app.js','manifest.webmanifest','index.html']) {
+    const previous=execFileSync('git',['show','4f8e216a012971c7c38bda0e20bbdbf1a0bd12a2:public/'+name])
+    fs.writeFileSync(path.join(tmp,'public',name),previous)
+  }
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
   base='http://127.0.0.1:'+server.address().port+'/'
   browser=await chromium.launch({executablePath:process.env.CHROME})

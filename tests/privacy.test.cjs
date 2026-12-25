@@ -11,7 +11,7 @@ const shareCode = app.slice(app.indexOf('function handleSharedText()'), app.last
 function runShare(search, items = []) {
   const effects = { drafts: [], commits: [], urls: [], toasts: [] };
   vm.runInNewContext(shareCode + '\nhandleSharedText();', {
-    URLSearchParams,
+    URLSearchParams, document: {getElementById: () => null},
     location: { search, pathname: '/', hash: '' },
     history: { replaceState: (...args) => effects.urls.push(args[2]) },
     items,
