@@ -1,0 +1,102 @@
+--- a/public/sw.js
++++ b/public/sw.js
+@@ -1,4 +1,4 @@
+-const version = 'hafizati-v7';
++const version = 'hafizati-v8-post-lab';
+ const paths = [
+   './',
+   './index.html',
+@@ -73,7 +73,52 @@
+     status: 503, headers: { ...privateHeaders, 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' },
+   });
+ }
++const postTarget = new URL('./share', shell);
++async function receivePost(request) {
++  const fail = (status) => new Response('تعذّر استقبال المشاركة. افتح حافظتي ثم أعد المحاولة.', {
++    status, headers: {'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer'}
++  });
++  if (request.mode !== 'navigate' || request.url !== postTarget.href) return fail(400);
++  const type = (request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
++  if (!['multipart/form-data','application/x-www-form-urlencoded'].includes(type)) return fail(415);
++  try {
++    const reader = request.body?.getReader();
++    if (!reader) return fail(400);
++    const chunks = [];
++    let size = 0;
++    while (true) {
++      const {done, value} = await reader.read();
++      if (done) break;
++      size += value.byteLength;
++      if (size > 262144) { reader.cancel().catch(() => {}); return fail(413); }
++      chunks.push(value);
++    }
++    const data = await new Response(new Blob(chunks), {headers: {'Content-Type':request.headers.get('Content-Type')}}).formData();
++    const params = new URLSearchParams();
++    for (const [key,value] of data) {
++      if (!shareFields.includes(key) || params.has(key) || typeof value !== 'string') return fail(400);
++      params.set(key,value.replace(/\r\n?/g, "\n"));
++    }
++    if (!(params.get('text')?.trim() || params.get('url')?.trim())) return fail(400);
++    const page = await (await caches.open(version)).match(shell.href);
++    if (!page?.ok || page.redirected) return fail(503);
++    const html = await page.text();
++    if (!html.includes('</head>')) return fail(503);
++    // URLSearchParams encodes non-ASCII. Base64 keeps markup out of the attribute.
++    const tag = '<meta id="incoming-share" content="' + btoa(params.toString()) + '">';
++    const headers = new Headers(page.headers);
++    for (const key of ['content-length','content-encoding','etag','last-modified']) headers.delete(key);
++    headers.set('Cache-Control','no-store');
++    headers.set('Referrer-Policy','no-referrer');
++    return new Response(html.replace('</head>', tag + '</head>'), {headers});
++  } catch { return fail(400); }
++}
+ self.addEventListener('fetch', (event) => {
++  const target = new URL(event.request.url);
++  if (event.request.method === 'POST' && target.origin === shell.origin && target.pathname === postTarget.pathname) {
++    event.respondWith(receivePost(event.request));
++    return;
++  }
+   if (isLegacyShare(event.request)) {
+     event.respondWith(legacyShareShell());
+     return;
+--- a/public/manifest.webmanifest
++++ b/public/manifest.webmanifest
+@@ -36,8 +36,9 @@
+     }
+   ],
+   "share_target": {
+-    "action": "./",
+-    "method": "GET",
++    "action": "./share",
++    "method": "POST",
++    "enctype": "multipart/form-data",
+     "params": {
+       "title": "title",
+       "text": "text",
+--- a/public/app.js
++++ b/public/app.js
+@@ -610,12 +610,14 @@
+ // Legacy Web Share Target and Android 1.0.1 use GET. A URL is untrusted:
+ // never write its contents to storage without the user's explicit review.
+ function handleSharedText() {
+-  const params = new URLSearchParams(location.search);
++  const incoming = document.getElementById('incoming-share');
++  const params = new URLSearchParams(incoming ? atob(incoming.content) : location.search);
++  incoming?.remove();
+   const fields = ['title', 'text', 'url'];
+   if (!fields.some((field) => params.has(field))) return;
+   // Remove shared text from the address even when it is empty, malformed, or
+   // cannot be stored. The reviewed draft remains in the editor on save errors.
+-  history.replaceState(null, '', location.pathname + location.hash);
++  history.replaceState(null, '', incoming ? './' : location.pathname + location.hash);
+   if ([...params.keys()].some((field) => !fields.includes(field)) ||
+       fields.some((field) => params.getAll(field).length > 1)) {
+     return toast('رابط المشاركة غير صالح. أعد مشاركة النص.');
+@@ -632,6 +634,7 @@
+   edit(
+     null,
+     sharedText,
++    incoming ? 'راجع النص قبل حفظه. لا تشارك كلمات المرور أو الأسرار.' :
+     'راجع النص قبل حفظه. قد تمرّ المشاركة القديمة عبر الاستضافة إذا لم يكن التطبيق المحلي مفعّلًا. لا تشارك كلمات المرور أو الأسرار.',
+     title === sharedText ? '' : title,
+     sharedUrl || /^https?:\/\//.test(sharedText) ? 'link' : 'file-text',

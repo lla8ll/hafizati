@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": { "deploymentEnabled": { "experiment-hafizati-post-lab-4f8e216": false } },
   "framework": null,
   "outputDirectory": "public",
   "headers": [
