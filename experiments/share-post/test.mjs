@@ -11,8 +11,9 @@ const context={URL,URLSearchParams,Response,Headers,Blob,btoa,self:{location:{hr
  caches:{open:async()=>({match:async key=>cached&&key===origin?new Response(html,{headers:{'Content-Security-Policy':"script-src 'self'"}}):undefined})},
  fetch:async url=>{network.push(url);throw Error('offline')}}
 vm.runInNewContext(read('sw.js'),context)
-function send(body,path='share',mode='navigate'){
+function send(body,path='share',mode='navigate',withoutStream=false){
  const r=new Request(origin+path,body?{method:'POST',body}:{})
+ if (withoutStream) Object.defineProperty(r,'body',{value:undefined})
  Object.defineProperty(r,'mode',{value:mode})
  let result
  handler({request:r,respondWith(v){result=v}})
@@ -57,6 +58,27 @@ for(const [name,body,status,path,mode] of [
  ['file',form({text:new Blob(['x'])}),400],['too large',form({text:'x'.repeat(262145)}),413],
  ['plain',text,415],['query',form({text}),400,'share?x=1'],['non-navigation',form({text}),400,'share','cors']
 ])test(name,async()=>assert.equal((await send(body,path,mode)).status,status))
+test('multipart review without Request.body', async () => {
+  const response = await send(form({text}), 'share', 'navigate', true)
+  assert.deepEqual(await draft(response), [text, ''])
+})
+test('oversized body without stream or declared length', async () => {
+  const response = await send(form({text:'x'.repeat(262145)}), 'share', 'navigate', true)
+  assert.equal(response.status, 413)
+})
+test('render and clear cards without replaceChildren', () => {
+  const helper = app.slice(app.indexOf('function replaceNodes('), app.indexOf('function toast('))
+  const replace = vm.runInNewContext(helper + '\nreplaceNodes')
+  const target = {
+    children: ['old'],
+    set textContent(value) { assert.equal(value, ''); this.children = [] },
+    append(...nodes) { this.children.push(...nodes) }
+  }
+  replace(target, 'first', 'second')
+  assert.deepEqual(target.children, ['first', 'second'])
+  replace(target)
+  assert.deepEqual(target.children, [])
+})
 test('no shell, no forwarding',async()=>{cached=false;assert.equal((await send(form({text}))).status,503);assert.deepEqual(network,[])})
 test('without worker: loopback receives body even on rejection',async()=>{
  let observed

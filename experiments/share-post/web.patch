@@ -6,7 +6,7 @@
  const paths = [
    './',
    './index.html',
-@@ -73,7 +73,52 @@
+@@ -73,7 +73,60 @@
      status: 503, headers: { ...privateHeaders, 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' },
    });
  }
@@ -20,15 +20,23 @@
 +  if (!['multipart/form-data','application/x-www-form-urlencoded'].includes(type)) return fail(415);
 +  try {
 +    const reader = request.body?.getReader();
-+    if (!reader) return fail(400);
 +    const chunks = [];
-+    let size = 0;
-+    while (true) {
-+      const {done, value} = await reader.read();
-+      if (done) break;
-+      size += value.byteLength;
-+      if (size > 262144) { reader.cancel().catch(() => {}); return fail(413); }
-+      chunks.push(value);
++    if (!reader) {
++      // Legacy engines expose arrayBuffer but no request stream.
++      // This limit is checked after buffering when Content-Length is absent.
++      if (Number(request.headers.get('Content-Length')) > 262144) return fail(413);
++      const body = await request.arrayBuffer();
++      if (body.byteLength > 262144) return fail(413);
++      chunks.push(body);
++    } else {
++      let size = 0;
++      while (true) {
++        const {done, value} = await reader.read();
++        if (done) break;
++        size += value.byteLength;
++        if (size > 262144) { reader.cancel().catch(() => {}); return fail(413); }
++        chunks.push(value);
++      }
 +    }
 +    const data = await new Response(new Blob(chunks), {headers: {'Content-Type':request.headers.get('Content-Type')}}).formData();
 +    const params = new URLSearchParams();
@@ -75,7 +83,46 @@
        "text": "text",
 --- a/public/app.js
 +++ b/public/app.js
-@@ -610,12 +610,14 @@
+@@ -131,6 +131,11 @@
+ };
+ 
+ let timer;
++function replaceNodes(element, ...nodes) {
++  if (typeof element.replaceChildren === 'function') return element.replaceChildren(...nodes);
++  element.textContent = '';
++  element.append(...nodes);
++}
+ function toast(message) {
+   const el = $('#toast');
+   el.textContent = message;
+@@ -151,7 +156,7 @@
+ }
+ $('#close').onclick = () => modal.close();
+ modal.onclose = () => {
+-  if (!modal.open) panel.replaceChildren();
++  if (!modal.open) replaceNodes(panel);
+ };
+ function finish(message, reset = false) {
+   modal.close();
+@@ -209,7 +214,7 @@
+   $('#emptyAction').textContent = q ? 'مسح البحث' : 'أضف أول نص';
+   $('#emptyAction').onclick = q ? clearSearch : () => edit();
+   $('#examples').hidden = !!q || !items.some((item) => item.example);
+-  $('#cards').replaceChildren(...results.map(card));
++  replaceNodes($('#cards'), ...results.map(card));
+ }
+ function card(item) {
+   const el = document.createElement('article');
+@@ -304,7 +309,7 @@
+     ],
+     ['trash-2', 'حذف', () => confirmDelete(item)],
+   ];
+-  menu.replaceChildren(
++  replaceNodes(menu,
+     ...actions.map(([icon, label, action]) => {
+       const option = document.createElement('button');
+       option.innerHTML = glyph(icon) + label;
+@@ -610,12 +615,14 @@
  // Legacy Web Share Target and Android 1.0.1 use GET. A URL is untrusted:
  // never write its contents to storage without the user's explicit review.
  function handleSharedText() {
@@ -92,7 +139,7 @@
    if ([...params.keys()].some((field) => !fields.includes(field)) ||
        fields.some((field) => params.getAll(field).length > 1)) {
      return toast('رابط المشاركة غير صالح. أعد مشاركة النص.');
-@@ -632,6 +634,7 @@
+@@ -632,6 +639,7 @@
    edit(
      null,
      sharedText,
