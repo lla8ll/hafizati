@@ -6,12 +6,12 @@
 
 **حافظة نصوص عربية بسيطة وسريعة، تحفظ نصوصك على جهازك وتنسخها بضغطة واحدة.**
 
-[![افتح التطبيق](https://img.shields.io/badge/Open_App-hafizati.vercel.app-6135e7?style=for-the-badge)](https://hafizati.vercel.app/)
+[![افتح التطبيق](https://img.shields.io/badge/Open_App-hafizati.3bot.dev-6135e7?style=for-the-badge)](https://hafizati.3bot.dev/)
 [![PWA](https://img.shields.io/badge/PWA-Installable-0ea5e9?style=for-the-badge)](#التثبيت-على-الجهاز)
 [![Local-first](https://img.shields.io/badge/Local--first-No_Account-16a34a?style=for-the-badge)](#الخصوصية-وحفظ-البيانات)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=for-the-badge)](LICENSE)
 
-[التطبيق المباشر](https://hafizati.vercel.app/) ·
+[التطبيق المباشر](https://hafizati.3bot.dev/) ·
 [لقطات من الواجهة](#لقطات-من-الواجهة) ·
 [المميزات](#المميزات) ·
 [طريقة الاستخدام](#طريقة-الاستخدام) ·
@@ -32,7 +32,7 @@
 
 ## لقطات من الواجهة
 
-صور حقيقية من [موقع حافظتي المنشور](https://hafizati.vercel.app/) بعد اعتماد الهوية البصرية لـ **3bot** في 24 ديسمبر 2026. تعرض أمثلة التطبيق الافتراضية فقط، دون أي بيانات شخصية.
+صور حقيقية من [موقع حافظتي المنشور](https://hafizati.3bot.dev/) بعد اعتماد الهوية البصرية لـ **3bot** في 24 ديسمبر 2026. تعرض أمثلة التطبيق الافتراضية فقط، دون أي بيانات شخصية.
 
 ### سطح المكتب
 
@@ -50,7 +50,7 @@
 | :---: | :---: |
 | <img src="docs/screenshots/mobile-light.webp" alt="واجهة حافظتي على الجوال بالوضع الفاتح، والبطاقات النصية في عمود واحد" width="310" /> | <img src="docs/screenshots/mobile-dark.webp" alt="واجهة حافظتي على الجوال بالوضع الداكن، والبطاقات النصية في عمود واحد" width="310" /> |
 
-تتكيف الواجهة العربية مع الشاشات الصغيرة، وتحتفظ بطرق العرض وتفضيل المظهر محليًا. [جرّب حافظتي مباشرة](https://hafizati.vercel.app/).
+تتكيف الواجهة العربية مع الشاشات الصغيرة، وتحتفظ بطرق العرض وتفضيل المظهر محليًا. [جرّب حافظتي مباشرة](https://hafizati.3bot.dev/).
 
 ## المميزات
 
@@ -87,7 +87,7 @@
 
 ## طريقة الاستخدام
 
-1. افتح [حافظتي](https://hafizati.vercel.app/).
+1. افتح [حافظتي](https://hafizati.3bot.dev/).
 2. اضغط **«نص جديد»** لكتابة نص، أو **«لصق من الحافظة»** لجلب ما نسخته للتو. قد يطلب المتصفح إذن قراءة الحافظة؛ وإن تعذّر ذلك يمكنك اللصق يدويًا في حقل النص.
 3. أضف عنوانًا قصيرًا إن أردت، واختر رمزًا يميّز النص، ثم اضغط **«حفظ النص»**.
 4. عند الحاجة، ابحث عن النص أو مرّر إلى بطاقته واضغط **«نسخ»**، ثم الصقه أينما تريد.
@@ -228,7 +228,7 @@ python3 -m http.server 3000 --bind 127.0.0.1 --directory public
 
 ## حالة المشروع
 
-حافظتي مكتملة ومنشورة: الموقع الحي على [hafizati.vercel.app](https://hafizati.vercel.app/) يُنشر تلقائيًا من فرع `main` على Vercel، وتطبيق أندرويد عند الإصدار v1.0.2. لا حسابات ولا مزامنة سحابية عمدًا؛ النقل بين الأجهزة يكون بالنسخة الاحتياطية JSON كما هو موثق أعلاه.
+حافظتي مكتملة ومنشورة: الموقع الحي على [hafizati.3bot.dev](https://hafizati.3bot.dev/) يُنشر تلقائيًا من فرع `main` على Vercel، وتطبيق أندرويد عند الإصدار v1.0.2. لا حسابات ولا مزامنة سحابية عمدًا؛ النقل بين الأجهزة يكون بالنسخة الاحتياطية JSON كما هو موثق أعلاه.
 
 ## حدود معروفة
 
@@ -264,6 +264,6 @@ python3 -m http.server 3000 --bind 127.0.0.1 --directory public
 <div align="center">
 
 طوّره [عبدالله (lla8ll)](https://github.com/lla8ll) ·
-[افتح حافظتي](https://hafizati.vercel.app/)
+[افتح حافظتي](https://hafizati.3bot.dev/)
 
 </div>
