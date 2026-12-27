@@ -24,7 +24,7 @@ test('all web identity surfaces point to real new icon derivatives', () => {
   const html = read('public/index.html');
   const manifest = JSON.parse(read('public/manifest.webmanifest'));
   for (const size of [16,32,180,192,512]) assert.match(html,new RegExp('assets/icon'+size+'\\.png'));
-  assert.match(html, /property="og:image" content="https:\/\/hafizati.vercel.app\/assets\/icon512\.png"/);
+  assert.match(html, /property="og:image" content="https:\/\/hafizati.3bot.dev\/assets\/icon512\.png"/);
   assert.match(html, /class="brand"><img src="assets\/icon192\.png"/);
   assert.doesNotMatch(html, /assets\/(logo|clipboard)\.svg/);
   assert.match(read('README.md'), /public\/assets\/icon512\.png/);
