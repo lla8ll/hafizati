@@ -72,13 +72,14 @@ test('complete install can take over without waiting for old tabs',async()=>{
  await install()
  assert.equal(skipped,before+1)
 })
-test('controlled manifest pair',async()=>{
- const response=await send(null,'manifest.webmanifest')
- assert.equal(response.headers.get('cache-control'),'no-store')
- const a=(await response.json()).share_target,b=JSON.parse(fs.readFileSync(__dirname+'/../twa-manifest.json')).shareTarget
- assert.deepEqual((await (await send(null,'manifest.webmanifest?receiver=9')).json()).share_target,a)
- assert.deepEqual({...a,action:new URL(a.action,'https://hafizati.vercel.app/').href},b)
- assert.equal(a.method,'POST');assert.equal(a.enctype,'multipart/form-data')
+test('controlled manifest never advertises a network share target, including old refresh URL',async()=>{
+ for (const path of ['manifest.webmanifest','manifest.webmanifest?receiver=9','manifest.webmanifest?receiver=10']) {
+  const response=await send(null,path);
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get('cache-control'),'no-store');
+  assert.equal((await response.json()).share_target,undefined);
+ }
+ assert.equal(JSON.parse(fs.readFileSync(__dirname+'/../twa-manifest.json')).shareTarget,undefined)
 })
 const text='LAB99 عربي 🧪 + & </head> " \nسطر',url='https://example.invalid/?a=1&b=2'
 test('offline multipart review',async()=>assert.deepEqual(await draft(await send(form({title:'تجربة',text,url}))),[text+'\n'+url,'تجربة']))

@@ -37,9 +37,9 @@ test('CORP is restricted to known runtime files, leaving OG images, web manifest
   assert.equal(getHeaders('/')['x-frame-options'], 'DENY');
 });
 
-test('only the controlled web manifest advertises sharing; Android explicitly targets POST', () => {
+test('neither web nor TWA manifests advertise network sharing', () => {
   const worker = fs.readFileSync(path.join(root, 'public/sw.js'), 'utf8');
-  assert.match(worker, /const version = 'hafizati-v9'/);
+  assert.match(worker, /const version = 'hafizati-v10'/);
   assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'public/manifest.webmanifest'), 'utf8')).share_target, undefined);
-  assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'twa-manifest.json'), 'utf8')).shareTarget.method, 'POST');
+  assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'twa-manifest.json'), 'utf8')).shareTarget, undefined);
 });

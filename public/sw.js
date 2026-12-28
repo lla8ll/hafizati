@@ -1,4 +1,4 @@
-const version = 'hafizati-v9';
+const version = 'hafizati-v10';
 const paths = [
   './',
   './index.html',
@@ -24,7 +24,7 @@ const paths = [
 const urls = new Set(paths.map((path) => new URL(path, self.location.href).href));
 const manifestUrl = new URL('./manifest.webmanifest', self.location.href);
 const scriptUrl = new URL('./app.js', self.location.href);
-const readyManifest = new URL('?receiver=9', manifestUrl);
+const readyManifests = new Set(['?receiver=9', '?receiver=10'].map(query => new URL(query, manifestUrl).href));
 
 async function verifyReceiver(cache) {
   const [page, script, file] = await Promise.all([
@@ -51,10 +51,7 @@ async function controlledManifest() {
   const headers = {'Cache-Control':'no-store', 'Content-Type':'application/manifest+json'};
   try {
     const manifest = await verifyReceiver(await caches.open(version));
-    manifest.share_target = {
-      action: './share', method: 'POST', enctype: 'multipart/form-data',
-      params: {title: 'title', text: 'text', url: 'url'},
-    };
+    // New web installs must not register a share target that can outlive this worker.
     return new Response(JSON.stringify(manifest), {headers});
   } catch {
     return new Response('{}', {status:503, headers});
@@ -162,7 +159,7 @@ async function receivePost(request) {
 self.addEventListener('fetch', (event) => {
   const target = new URL(event.request.url);
   if (event.request.method === 'GET' &&
-      (target.href === manifestUrl.href || target.href === readyManifest.href)) {
+      (target.href === manifestUrl.href || readyManifests.has(target.href))) {
     event.respondWith(controlledManifest());
     return;
   }

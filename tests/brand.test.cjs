@@ -53,7 +53,7 @@ test('service-worker install includes all derived identity assets and leaves ori
   for(const file of installed) assert.ok(fs.existsSync(path.join(root,'public',file)));
 });
 
-test('TWA release preserves domain, icons, package and signing identity and uses POST', () => {
+test('TWA release preserves domain, icons, package and signing identity without a network share target', () => {
   const manifest=JSON.parse(read('twa-manifest.json'));
   assert.equal(manifest.host,'hafizati.vercel.app');
   assert.equal(manifest.packageId,'com.threebot.hafizati');
@@ -63,7 +63,7 @@ test('TWA release preserves domain, icons, package and signing identity and uses
   assert.equal(manifest.iconUrl,'https://hafizati.vercel.app/assets/icon512.png');
   assert.equal(manifest.maskableIconUrl,'https://hafizati.vercel.app/assets/icon-maskable-512.png');
   assert.equal(manifest.themeColorDark,'#07112E');
-  assert.deepEqual(manifest.shareTarget,{action:'https://hafizati.vercel.app/share',method:'POST',enctype:'multipart/form-data',params:{title:'title',text:'text',url:'url'}});
+  assert.equal(manifest.shareTarget,undefined);
   const target=JSON.parse(read('public/.well-known/assetlinks.json'))[0].target;
   assert.equal(target.package_name,manifest.packageId);
   assert.deepEqual(target.sha256_cert_fingerprints,['C4:79:2F:08:19:8D:00:61:44:B7:28:0F:F3:24:9A:37:2C:B1:DC:52:FF:DD:77:C8:3D:D1:D5:BB:22:3B:30:E2']);

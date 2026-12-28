@@ -33,15 +33,5 @@
   "startUrl": "/",
   "themeColor": "#F5F7FF",
   "themeColorDark": "#07112E",
-  "webManifestUrl": "https://hafizati.vercel.app/manifest.webmanifest",
-  "shareTarget": {
-    "action": "https://hafizati.vercel.app/share",
-    "method": "POST",
-    "enctype": "multipart/form-data",
-    "params": {
-      "title": "title",
-      "text": "text",
-      "url": "url"
-    }
-  }
+  "webManifestUrl": "https://hafizati.vercel.app/manifest.webmanifest"
 }
