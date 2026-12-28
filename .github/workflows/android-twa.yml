@@ -13,6 +13,8 @@ on:
     paths:
       - twa-manifest.json
       - scripts/gen-signing-keystore.py
+      - scripts/install-private-share.py
+      - android-private-share/**
       - .github/workflows/android-twa.yml
 
 permissions:
@@ -74,6 +76,7 @@ jobs:
             export BUBBLEWRAP_KEY_PASSWORD="android"
           fi
           bubblewrap update --skipVersionUpgrade
+          python3 scripts/install-private-share.py
           grep -F "versionName \"$(jq -r .appVersion twa-manifest.json)\"" app/build.gradle
           bubblewrap doctor
           bubblewrap build --skipPwaValidation

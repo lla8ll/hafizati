@@ -68,11 +68,9 @@ async function scenario(mobile,offline,mixed=false){
     if(offline)await ctx.setOffline(true)
     if(mixed)await q.locator('a').click()
     else {
-      const share=await target(q)
-      assert.equal(share.method,'POST')
-      assert.equal(share.action,'./share')
-      assert.equal(share.enctype,'multipart/form-data')
-      await q.locator('form').evaluate((form,url)=>form.action=url,share.action)
+      assert.equal(await target(q),undefined)
+      // Legacy installed clients might still send POST. Test controlled interception explicitly.
+      await q.locator('form').evaluate(form=>form.action='./share')
       await q.locator('textarea').fill(value)
       await q.locator('button').click()
     }
@@ -80,7 +78,7 @@ async function scenario(mobile,offline,mixed=false){
     assert.equal(q.url(),base)
     assert.deepEqual(seen,[])
     assert.equal(await q.evaluate(t=>JSON.stringify(localStorage).includes(t),tag),false)
-    console.log('PASS',mobile?'Pixel7 emulation':'desktop',offline?'offline':'online',mixed?'mixed assets: legacy GET':'active POST')
+    console.log('PASS',mobile?'Pixel7 emulation':'desktop',offline?'offline':'online',mixed?'mixed assets: legacy GET':'legacy POST intercepted')
   } finally {await ctx.close()}
 }
 async function main(){

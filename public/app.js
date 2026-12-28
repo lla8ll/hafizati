@@ -647,11 +647,11 @@ function handleSharedText() {
 }
 handleSharedText();
 if ('serviceWorker' in navigator) {
-  // Re-read the manifest after the first takeover without reloading an open draft.
+  // Re-read the manifest after takeover to stop advertising obsolete share targets.
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     const link = document.querySelector('link[rel="manifest"]');
     if (link && navigator.serviceWorker.controller)
-      link.href = './manifest.webmanifest?receiver=9';
+      link.href = './manifest.webmanifest?receiver=10';
   });
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
