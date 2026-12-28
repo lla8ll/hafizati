@@ -2,6 +2,12 @@ name: android-twa
 
 on:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "I explicitly approve publishing the validated release"
+        required: true
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -81,7 +87,7 @@ jobs:
           if-no-files-found: error
 
   publish-1-0-2:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.publish_release == true
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -95,12 +101,15 @@ jobs:
         id: version
         env:
           GH_TOKEN: ${{ github.token }}
+          PUBLISH_APPROVED: ${{ inputs.publish_release }}
         run: |
-          set -eu
-          if jq -e '.appVersion=="1.0.2" and .appVersionCode==3' twa-manifest.json >/dev/null &&
-             ! gh release view v1.0.2 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "publish=true" >> "$GITHUB_OUTPUT"
-          fi
+          set -euo pipefail
+          printf 'publish=false\n' >> "$GITHUB_OUTPUT"
+          if [[ "${GITHUB_EVENT_NAME:-}" != workflow_dispatch || "${GITHUB_REF:-}" != refs/heads/main || "${PUBLISH_APPROVED:-}" != true || "${GITHUB_ACTOR:-}" != "${GITHUB_REPOSITORY_OWNER:-}" || -z "${GITHUB_REPOSITORY_OWNER:-}" ]]; then exit 0; fi
+          if ! jq -e '.appVersion=="1.0.2" and .appVersionCode==3' twa-manifest.json >/dev/null; then exit 0; fi
+          if ! pages=$(gh api --method GET --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100"); then exit 0; fi
+          if ! jq -e 'type=="array" and length>0 and all(.[]; type=="array" and length<=100 and all(.[]; type=="object" and (.id|type=="number" and .>0) and (.tag_name|type=="string" and length>0) and (.draft|type=="boolean") and (.prerelease|type=="boolean"))) and all(.[:-1][];length==100) and (.[-1]|length<100) and all(.[][]; .tag_name!="v1.0.2")' <<< "$pages" >/dev/null; then exit 0; fi
+          printf 'publish=true\n' >> "$GITHUB_OUTPUT"
       - name: Validate production, Android identity and signed artifacts
         if: steps.version.outputs.publish == 'true'
         env:
