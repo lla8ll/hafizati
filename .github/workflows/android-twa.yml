@@ -89,7 +89,7 @@ jobs:
             app-release-signed.apk
           if-no-files-found: error
 
-  publish-1-0-2:
+  publish-1-0-3:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.publish_release == true
     needs: build
     runs-on: ubuntu-latest
@@ -109,9 +109,9 @@ jobs:
           set -euo pipefail
           printf 'publish=false\n' >> "$GITHUB_OUTPUT"
           if [[ "${GITHUB_EVENT_NAME:-}" != workflow_dispatch || "${GITHUB_REF:-}" != refs/heads/main || "${PUBLISH_APPROVED:-}" != true || "${GITHUB_ACTOR:-}" != "${GITHUB_REPOSITORY_OWNER:-}" || -z "${GITHUB_REPOSITORY_OWNER:-}" ]]; then exit 0; fi
-          if ! jq -e '.appVersion=="1.0.2" and .appVersionCode==3' twa-manifest.json >/dev/null; then exit 0; fi
+          if ! jq -e '.appVersion=="1.0.3" and .appVersionCode==4' twa-manifest.json >/dev/null; then exit 0; fi
           if ! pages=$(gh api --method GET --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100"); then exit 0; fi
-          if ! jq -e 'type=="array" and length>0 and all(.[]; type=="array" and length<=100 and all(.[]; type=="object" and (.id|type=="number" and .>0) and (.tag_name|type=="string" and length>0) and (.draft|type=="boolean") and (.prerelease|type=="boolean"))) and all(.[:-1][];length==100) and (.[-1]|length<100) and all(.[][]; .tag_name!="v1.0.2")' <<< "$pages" >/dev/null; then exit 0; fi
+          if ! jq -e 'type=="array" and length>0 and all(.[]; type=="array" and length<=100 and all(.[]; type=="object" and (.id|type=="number" and .>0) and (.tag_name|type=="string" and length>0) and (.draft|type=="boolean") and (.prerelease|type=="boolean"))) and all(.[:-1][];length==100) and (.[-1]|length<100) and all(.[][]; .tag_name!="v1.0.3")' <<< "$pages" >/dev/null; then exit 0; fi
           printf 'publish=true\n' >> "$GITHUB_OUTPUT"
       - name: Validate production, Android identity and signed artifacts
         if: steps.version.outputs.publish == 'true'
@@ -121,15 +121,15 @@ jobs:
           set -euo pipefail
           node --test tests/*.test.cjs
           gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n hafizati-android-release -D dist
-          mv dist/app-release-signed.apk dist/hafizati-1.0.2.apk
-          mv dist/app-release-bundle.aab dist/hafizati-1.0.2.aab
+          mv dist/app-release-signed.apk dist/hafizati-1.0.3.apk
+          mv dist/app-release-bundle.aab dist/hafizati-1.0.3.aab
           tools="$ANDROID_HOME/build-tools/35.0.0"
           if [ ! -f "$tools/lib/apksigner.jar" ]; then "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0"; fi
-          apk=dist/hafizati-1.0.2.apk
-          aab=dist/hafizati-1.0.2.aab
+          apk=dist/hafizati-1.0.3.apk
+          aab=dist/hafizati-1.0.3.aab
           "$tools/aapt" dump badging "$apk" > /tmp/badging
           head -1 /tmp/badging
-          grep -F "package: name='com.threebot.hafizati' versionCode='3' versionName='1.0.2'" /tmp/badging
+          grep -F "package: name='com.threebot.hafizati' versionCode='4' versionName='1.0.3'" /tmp/badging
           expected=$(jq -r '.[0].target.sha256_cert_fingerprints[0]' public/.well-known/assetlinks.json)
           # Use the SDK verifier for APK integrity and signer identity, without parsing its localized CLI output.
           export JAVA_HOME="$JAVA_HOME_17_X64"
@@ -161,14 +161,14 @@ jobs:
             curl -fsS --retry 3 "https://hafizati.vercel.app/$file" -o /tmp/production
             cmp "public/$file" /tmp/production
           done
-          (cd dist && sha256sum hafizati-1.0.2.{apk,aab} > SHA256SUMS.txt)
-      - name: Release v1.0.2 on GitHub
+          (cd dist && sha256sum hafizati-1.0.3.{apk,aab} > SHA256SUMS.txt)
+      - name: Release v1.0.3 on GitHub
         if: steps.version.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release create v1.0.2 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title 'حافظتي v1.0.2' \
-            --notes 'مشاركة النصوص عبر POST ودعم روابط GET القديمة. افتح التطبيق متصلًا بعد التحديث وقبل أول مشاركة. عند غياب عامل الخدمة قد يصل النص إلى الاستضافة، فتجنّب مشاركة الأسرار. اختُبر مسار الويب في Chrome، ولم تُختبر قائمة المشاركة على جهاز أندرويد فعلي. يتطلب أندرويد 7.0 أو أحدث.' \
-            dist/hafizati-1.0.2.apk dist/hafizati-1.0.2.aab dist/SHA256SUMS.txt
+          gh release create v1.0.3 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title 'حافظتي v1.0.3' \
+            --notes 'استلام المشاركة في شاشة Android أصلية محلية؛ راجع النص ثم انسخه صراحة وافتح حافظتي والصقه واحفظه يدويًا. لا يُرسل مسار الاستلام الجديد النص عبر POST أو URL. لا تغيير لمعرّف الحزمة أو نطاق TWA أو مفتاح التوقيع أو مخزن النصوص. صدّر نسخة احتياطية قبل التحديث ولا تُزل التطبيق القديم. الحافظة يديرها النظام وقد تتزامن وفق إعداداته؛ تجنب الأسرار. لم تُختبر قائمة المشاركة أو الترقية على جهاز Android فعلي. يتطلب Android 7.0 أو أحدث.' \
+            dist/hafizati-1.0.3.apk dist/hafizati-1.0.3.aab dist/SHA256SUMS.txt

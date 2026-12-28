@@ -57,8 +57,8 @@ test('TWA release preserves domain, icons, package and signing identity without 
   const manifest=JSON.parse(read('twa-manifest.json'));
   assert.equal(manifest.host,'hafizati.vercel.app');
   assert.equal(manifest.packageId,'com.threebot.hafizati');
-  assert.equal(manifest.appVersionCode,3);
-  assert.equal(manifest.appVersion,'1.0.2');
+  assert.equal(manifest.appVersionCode,4);
+  assert.equal(manifest.appVersion,'1.0.3');
   assert.deepEqual(manifest.signingKey,{alias:'hafizati',path:'./android.keystore'});
   assert.equal(manifest.iconUrl,'https://hafizati.vercel.app/assets/icon512.png');
   assert.equal(manifest.maskableIconUrl,'https://hafizati.vercel.app/assets/icon-maskable-512.png');
