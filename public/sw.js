@@ -1,4 +1,4 @@
-const version = 'hafizati-v10';
+const version = 'hafizati-v12';
 const paths = [
   './',
   './index.html',
@@ -102,13 +102,13 @@ async function legacyShareShell() {
   } catch {
     // Cache absent and clean shell unavailable: fail closed; never send the share query.
   }
-  return new Response('افتح حافظتي مرة واحدة باتصال ناجح، ثم أعد المشاركة.', {
+  return new Response('افتح حافظة مرة واحدة باتصال ناجح، ثم أعد المشاركة.', {
     status: 503, headers: { ...privateHeaders, 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' },
   });
 }
 const postTarget = new URL('./share', shell);
 async function receivePost(request) {
-  const fail = (status) => new Response('تعذّر استقبال المشاركة. افتح حافظتي ثم أعد المحاولة.', {
+  const fail = (status) => new Response('تعذّر استقبال المشاركة. افتح حافظة ثم أعد المحاولة.', {
     status, headers: {'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer'}
   });
   if (request.mode !== 'navigate' || request.url !== postTarget.href) return fail(400);

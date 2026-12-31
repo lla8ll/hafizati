@@ -77,14 +77,14 @@ public final class PrivateShareActivity extends Activity {
         content.setPadding(dp(20), dp(16), dp(20), dp(16));
         scroll.addView(content);
         setContentView(scroll);
-        content.addView(text("مشاركة محلية آمنة | حافظتي", 22));
+        content.addView(text("مشاركة محلية آمنة | حافظة", 22));
         if (draft == null || draft.text == null) {
-            content.addView(text("لم يصل نص صالح. أعد المشاركة أو افتح حافظتي والصق النص يدويًا.", 16));
-            button(content, "فتح حافظتي", this::openApp);
+            content.addView(text("لم يصل نص صالح. أعد المشاركة أو افتح حافظة والصق النص يدويًا.", 16));
+            button(content, "فتح حافظة", this::openApp);
             button(content, "إغلاق", this::finish);
             return;
         }
-        content.addView(text("هذا النص موجود على جهازك فقط. راجعه ثم انسخه باختيارك، وافتح حافظتي واضغط لصق من الحافظة. لن يُحفظ تلقائيًا.", 15));
+        content.addView(text("هذا النص موجود على جهازك فقط. راجعه ثم انسخه باختيارك، وافتح حافظة واضغط لصق من الحافظة. لن يُحفظ تلقائيًا.", 15));
         if (!draft.title.isEmpty()) {
             TextView title = text(draft.title, 18);
             title.setTextIsSelectable(true);
@@ -95,8 +95,8 @@ public final class PrivateShareActivity extends Activity {
         preview.setTextIsSelectable(true);
         content.addView(preview);
         button(content, "نسخ النص", () -> copy(draft.text));
-        button(content, "نسخ النص وفتح حافظتي", () -> { if (copy(draft.text)) openApp(); });
-        button(content, "فتح حافظتي دون نسخ", this::openApp);
+        button(content, "نسخ النص وفتح حافظة", () -> { if (copy(draft.text)) openApp(); });
+        button(content, "فتح حافظة دون نسخ", this::openApp);
         button(content, "إلغاء وإغلاق المسودة", this::finish);
     }
 
@@ -104,7 +104,7 @@ public final class PrivateShareActivity extends Activity {
         try {
             ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
             if (clipboard == null) throw new IllegalStateException();
-            ClipData clip = ClipData.newPlainText("حافظتي", value);
+            ClipData clip = ClipData.newPlainText("حافظة", value);
             if (Build.VERSION.SDK_INT >= 33) {
                 PersistableBundle flags = new PersistableBundle();
                 flags.putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true);
@@ -132,7 +132,7 @@ public final class PrivateShareActivity extends Activity {
                     .addCategory(Intent.CATEGORY_LAUNCHER).setComponent(target);
             startActivity(clean);
         } catch (RuntimeException ignored) {
-            Toast.makeText(this, "تعذّر فتح حافظتي. لم تُرسل المسودة، ويمكنك نسخها.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "تعذّر فتح حافظة. لم تُرسل المسودة، ويمكنك نسخها.", Toast.LENGTH_LONG).show();
         }
     }
 

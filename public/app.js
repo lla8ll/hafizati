@@ -590,7 +590,7 @@ $('#files').onchange = async (e) => {
       report(
         err.message.startsWith('حجم')
           ? err.message
-          : 'تعذّرت قراءة الملفات. اختر ملفات TXT أو نسخة JSON من حافظتي.',
+          : 'تعذّرت قراءة الملفات. اختر ملفات TXT أو نسخة JSON من حافظة.',
       );
     return;
   } finally {
