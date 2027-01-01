@@ -50,7 +50,7 @@ test('native receiver uses explicit clipboard and launches a clean MAIN intent; 
  assert.match(activity,/FLAG_SECURE/);
  assert.match(activity,/new Intent\(Intent.ACTION_MAIN\)/);
  assert.match(activity,/onSaveInstanceState/);
- assert.match(workflow,/bubblewrap update --skipVersionUpgrade\s+python3 scripts\/install-private-share\.py/);
+ assert.match(workflow,/guarded-bubblewrap\.cjs update --skipVersionUpgrade --fetchEngine=node-fetch\s+python3 scripts\/install-private-share\.py/);
 });
 
 test('local paste opens a review draft and never auto-saves; storage key is unchanged',async()=>{
