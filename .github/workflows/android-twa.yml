@@ -8,20 +8,13 @@ on:
         required: true
         type: boolean
         default: false
-  push:
-    branches: [main]
-    paths:
-      - twa-manifest.json
-      - scripts/gen-signing-keystore.py
-      - scripts/install-private-share.py
-      - android-private-share/**
-      - .github/workflows/android-twa.yml
 
 permissions:
   contents: read
 
 jobs:
   build:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish_release == true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -52,7 +45,7 @@ jobs:
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
         run: |
           if [ -n "$RELEASE_KEYSTORE_PASSWORD" ]; then
-            pip install -q cryptography
+            python3 -m pip install -q --only-binary=:all: cryptography==51.0.1
             python3 scripts/gen-signing-keystore.py
             echo "SIGNING=release" >> "$GITHUB_ENV"
           else
@@ -77,6 +70,7 @@ jobs:
           fi
           bubblewrap update --skipVersionUpgrade
           python3 scripts/install-private-share.py
+          node scripts/pin-android-guava.mjs
           grep -F "versionName \"$(jq -r .appVersion twa-manifest.json)\"" app/build.gradle
           bubblewrap doctor
           bubblewrap build --skipPwaValidation
