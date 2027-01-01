@@ -32,7 +32,7 @@ jobs:
           cache-disabled: true
       - name: Test security gates and prepare isolated SDK
         run: |
-          set -eu
+          set -euo pipefail
           node --test scripts/android-dependency-check.test.mjs
           npm install -g @bubblewrap/cli@1.28.1
           mkdir -p ~/.bubblewrap
@@ -44,7 +44,7 @@ jobs:
           sudo ln -sfn "$ANDROID_HOME/cmdline-tools/latest/bin" "$ANDROID_HOME/bin"
       - name: Generate unsigned project and resolve patched runtime
         run: |
-          set -eu
+          set -euo pipefail
           cp twa-manifest.json "$RUNNER_TEMP/twa-source.json"
           bubblewrap update --skipVersionUpgrade
           python3 scripts/install-private-share.py
@@ -56,9 +56,10 @@ jobs:
           import org.gradle.api.artifacts.component.ModuleComponentIdentifier
           import org.gradle.api.artifacts.result.UnresolvedDependencyResult
           gradle.projectsEvaluated {
+            def appProject=gradle.rootProject.project(':app')
             rootProject.tasks.register('checkPatchedRuntime') {
               doLast {
-                def cfg=project(':app').configurations.getByName('releaseRuntimeClasspath')
+                def cfg=appProject.configurations.getByName('releaseRuntimeClasspath')
                 def result=cfg.incoming.resolutionResult
                 if (result.allDependencies.any { it instanceof UnresolvedDependencyResult }) throw new GradleException('Unresolved runtime dependence')
                 def modules=result.allComponents.findAll { it.id instanceof ModuleComponentIdentifier }.collect { it.id }
@@ -86,7 +87,7 @@ jobs:
           gradle --no-daemon --console=plain :app:assembleRelease
       - name: Verify identity and Android compatibility with released APK
         run: |
-          set -eu
+          set -euo pipefail
           curl -fsSL --retry 3 'https://github.com/lla8ll/hafizati/releases/download/v1.0.4/3bot-clipboard-v1.0.4.apk' -o "$RUNNER_TEMP/released.apk"
           printf '%s  %s\n' '2e285c8fa22602f2ebfb6de8df2d8c682b29acec2a9a9f129a76d64ce8aab1a9' "$RUNNER_TEMP/released.apk" | sha256sum -c -
           apk=$(find app/build/outputs/apk/release -name '*unsigned.apk' -type f -print -quit)
