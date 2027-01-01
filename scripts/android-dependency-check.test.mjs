@@ -74,3 +74,15 @@ test('Official Android build, signing and publication are split across approval-
   assert.match(preview,/Wrong signer accepted/);
   assert.doesNotMatch(preview,/secrets\.|upload-artifact/);
 });
+
+test('Workflow syntax is parsed by a checksum-pinned actionlint before building', () => {
+  const workflow=readFileSync('.github/workflows/android-twa.yml','utf8');
+  assert.match(workflow,/name: Install pinned deterministic-keystore library before key access\n\s+run: \|\n\s+python3 -m pip install -q --only-binary=:all: cryptography==51\.0\.1/);
+  assert.doesNotMatch(workflow,/run: python3 -m pip install -q --only-binary=:all:/);
+  const preview=readFileSync('.github/workflows/android-unsigned-check.yml','utf8');
+  const lint=preview.indexOf('name: Parse and validate Android workflows before any build');
+  assert.ok(lint>=0 && lint<preview.indexOf('name: Test security gates and prepare isolated SDK'));
+  assert.match(preview,/actionlint_1\.7\.12_linux_amd64\.tar\.gz/);
+  assert.match(preview,/8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8/);
+  assert.match(preview,/actionlint" -no-color -oneline -shellcheck= -pyflakes= \.github\/workflows\/android-twa\.yml/);
+});
